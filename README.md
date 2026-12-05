@@ -1,43 +1,108 @@
 # Speedo
 
-Speedometer cho iPhone viết bằng SwiftUI: GPS + gia tốc kế, nền dot-matrix kiểu Xiaomi SU7 Ultra, có speed multiplier.
+Speedometer cho iPhone viết bằng SwiftUI. Đo tốc độ bằng **GPS + gia tốc kế** (bộ lọc Kalman), hiển thị trên nền **dot-matrix** cam/vàng phát sáng theo tốc độ, có **speed multiplier** để nhân số hiển thị.
 
-## Chạy app
+<p align="center">
+  <img src="docs/screenshots/idle.png" width="200" alt="Đứng yên">
+  <img src="docs/screenshots/driving.png" width="200" alt="Đang chạy 90 km/h">
+  <img src="docs/screenshots/multiplier.png" width="200" alt="Multiplier ×2">
+  <img src="docs/screenshots/settings.png" width="200" alt="Cài đặt">
+</p>
+<p align="center">
+  <sub>Đứng yên · Đang chạy 90 km/h · Multiplier ×2 (badge góc phải) · Cài đặt</sub>
+</p>
 
-**Cách 1: XcodeGen (nhanh nhất)**
-```bash
-brew install xcodegen
-cd Speedo
-xcodegen
-open Speedo.xcodeproj
-```
+> Ảnh chụp trên iOS Simulator (iPhone 17 Pro, iOS 26.4), GPS giả lập chạy 25 m/s dọc đường Võ Nguyên Giáp, Đà Nẵng.
+> Simulator không gửi `speedAccuracy` nên status hiện "GPS yếu"; trên iPhone thật sẽ là "GPS ±x km/h".
 
-**Cách 2: tự tạo project**
-1. Xcode → New Project → iOS App, Interface: SwiftUI, tên `Speedo`.
-2. Xoá `ContentView.swift`, kéo 5 file trong thư mục `Speedo/` vào project (ghi đè `SpeedoApp.swift`).
-3. Target → Info → thêm key `Privacy - Location When In Use Usage Description`.
+## Tính năng
 
-**Cài lên iPhone:** Signing & Capabilities → chọn Team (Apple ID free cũng được, nhưng app hết hạn sau 7 ngày). Trên iPhone bật Settings → Privacy & Security → Developer Mode. Simulator không có gia tốc kế, chỉ test được GPS (Features → Location → Freeway Drive) hoặc Demo mode.
+- **Phản ứng tức thì**: gia tốc kế 100 Hz dự đoán tốc độ giữa các lần có GPS, số nhảy ngay khi đạp ga thay vì trễ 1 giây như app GPS thuần.
+- **Chính xác lâu dài**: mỗi fix GPS kéo tốc độ về đúng, đồng thời học sai số (bias) của gia tốc kế.
+- **Kẹp máy kiểu gì cũng được**: tự học trục "phía trước" của xe; gỡ máy ra hoặc xoay lệch > 25° thì tự học lại.
+- **Dot-matrix động**: đĩa chấm sáng và sóng toả ra mạnh dần theo tốc độ, vẽ bằng `Canvas` (~16 lệnh fill/frame).
+- **Speed multiplier** ×1–×5 (slider + preset ×1 / ×1.5 / ×2 / ×3), tuỳ chọn hiện badge. Chỉ nhân số hiển thị, tốc độ thật vẫn đo bình thường.
+- **Demo mode**: giả lập 0 → 120 km/h → phanh, để xem giao diện khi ngồi một chỗ.
+- Màn hình không tự tắt, ẩn status bar, hỗ trợ xoay ngang.
 
 ## Dùng
 
-- **Giữ màn hình 1 giây** để mở cài đặt: multiplier (×1–×5), bật/tắt badge `×2.0`, Demo mode.
-- Nên **kẹp máy cố định** trên giá đỡ. Vài lần đầu tăng tốc/phanh, app tự học hướng "phía trước" của xe. Khi học xong, góc trên hiện chữ **IMU**, từ đó số phản ứng ngay khi đạp ga.
-- Gỡ máy ra hoặc xoay máy (lệch hơn 25°) thì app tự học lại.
+- **Giữ màn hình ~1 giây** để mở cài đặt.
+- Nên **kẹp máy cố định** trên giá đỡ. Sau vài lần tăng tốc/phanh, app học xong hướng "phía trước" và hiện chữ **IMU** ở góc trên; từ đó số phản ứng tức thì.
+- Status: 🟢 GPS tốt · 🟡 đang tìm / GPS yếu · 🔴 chưa có quyền vị trí.
 
-## Cách hoạt động (tóm tắt)
+⚠️ Đừng thao tác app khi đang lái.
+
+## Cách hoạt động
 
 | Nguồn | Tần số | Ưu | Nhược |
 |---|---|---|---|
-| GPS (Doppler) | ~1 Hz | chính xác ±1–2 km/h | chậm, trễ ~0.5–1s |
+| GPS (Doppler) | ~1 Hz | chính xác ±1–2 km/h | chậm, trễ ~0.5–1 s |
 | Gia tốc kế | 100 Hz | phản ứng tức thì | cộng dồn thì trôi |
 
-`SpeedEngine` dùng một bộ lọc Kalman 1 chiều:
-1. Mỗi 10ms: `v += (gia tốc theo trục phía trước − bias) · dt`
-2. Mỗi fix GPS: so với `v` **tại thời điểm của fix** (lưu lịch sử 3s để bù trễ), kéo về GPS theo độ tin cậy `speedAccuracy`, đồng thời học `bias`.
-3. Trục phía trước = tương quan giữa vector gia tốc (hệ toạ độ máy) và gia tốc tính từ GPS. Không phụ thuộc cách kẹp máy.
-4. Mất GPS: chạy bằng IMU tối đa 5s rồi giữ số.
+`SpeedEngine` là một bộ lọc Kalman 1 chiều:
 
-Muốn chỉnh độ nhạy thì sửa `enum Tuning` trong `SpeedEngine.swift`.
+1. **Predict** (mỗi 10 ms): `v += (gia tốc theo trục phía trước − bias) · dt`.
+2. **Update** (mỗi fix GPS): so GPS với `v` **tại thời điểm của fix** (lưu lịch sử 3 s để bù trễ GPS), kéo về theo độ tin cậy `speedAccuracy`, đồng thời học `bias`.
+3. **Trục phía trước** = tương quan giữa vector gia tốc (hệ toạ độ máy) và gia tốc tính từ GPS, nên không phụ thuộc cách kẹp máy.
+4. **Mất GPS**: chạy bằng IMU tối đa 5 s rồi giữ số, tránh trôi.
 
-⚠️ Đừng thao tác app khi đang lái.
+Muốn chỉnh độ nhạy thì sửa `enum Tuning` trong [`SpeedEngine.swift`](Speedo/SpeedEngine.swift).
+
+## Build
+
+Yêu cầu: iOS 17+, Xcode hỗ trợ Swift 5.9+ (đã build với Xcode 26.4.1), [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```bash
+brew install xcodegen
+git clone https://github.com/morunai/speedo.git
+cd speedo
+xcodegen generate
+open Speedo.xcodeproj
+```
+
+`Speedo.xcodeproj` được sinh từ `project.yml` nên không commit; sửa cấu hình thì sửa `project.yml` rồi chạy lại `xcodegen generate`.
+
+### Chạy trên Simulator
+
+Simulator không có gia tốc kế nên chỉ test được phần GPS (hoặc bật Demo mode). Giả lập xe chạy từ dòng lệnh:
+
+```bash
+xcodebuild -project Speedo.xcodeproj -scheme Speedo \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath build build
+
+DEV="iPhone 17 Pro"
+xcrun simctl boot "$DEV"
+xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/Speedo.app
+xcrun simctl privacy "$DEV" grant location com.morunai.speedo
+xcrun simctl launch "$DEV" com.morunai.speedo
+
+# 25 m/s ≈ 90 km/h, dọc Võ Nguyên Giáp, Đà Nẵng
+xcrun simctl location "$DEV" start --speed=25 --interval=1 \
+  16.0790,108.2465 16.0650,108.2468 16.0500,108.2478 16.0350,108.2495 16.0200,108.2520
+```
+
+Hoặc trong Simulator: **Features → Location → Freeway Drive**.
+
+### Cài lên iPhone
+
+1. Xcode → Settings → Accounts: đăng nhập Apple ID (tài khoản free được, nhưng app hết hạn sau 7 ngày).
+2. Thêm `DEVELOPMENT_TEAM: <Team ID>` vào `settings.base` của target trong `project.yml`, chạy lại `xcodegen generate`. Nếu bundle id `com.morunai.speedo` bị trùng thì đổi `PRODUCT_BUNDLE_IDENTIFIER`.
+3. Trên iPhone: **Settings → Privacy & Security → Developer Mode** → bật, khởi động lại.
+4. Build & run từ Xcode, hoặc:
+   ```bash
+   xcodebuild -project Speedo.xcodeproj -scheme Speedo -destination 'generic/platform=iOS' \
+     -derivedDataPath build -allowProvisioningUpdates build
+   xcrun devicectl device install app --device <id> build/Build/Products/Debug-iphoneos/Speedo.app
+   ```
+
+## Cấu trúc
+
+```
+Speedo/
+├── SpeedoApp.swift         entry point
+├── SpeedEngine.swift       GPS + IMU fusion (Kalman, bù trễ, học trục & bias)
+├── SpeedometerView.swift   màn hình chính, áp multiplier, status bar
+├── DotMatrixView.swift     nền dot-matrix (Canvas + TimelineView)
+└── SettingsSheet.swift     multiplier, badge, demo mode
+```

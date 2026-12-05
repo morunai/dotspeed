@@ -16,20 +16,23 @@ struct SpeedometerView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            DotMatrixView(level: min(shownSpeed / 160, 1))
+            DotMatrixView(speedKmh: shownSpeed)
                 .ignoresSafeArea()
 
             GeometryReader { geo in
                 let side = min(geo.size.width, geo.size.height)
                 let value = Int(shownSpeed.rounded())
-                VStack(spacing: -side * 0.02) {
+                // Số nhỏ vừa lỗ đen ở giữa nền chấm; font rộng kiểu đồng hồ kỹ thuật số
+                VStack(spacing: side * 0.005) {
                     Text("\(value)")
-                        .font(.system(size: side * 0.34, weight: .semibold, design: .rounded))
+                        .font(.system(size: side * 0.22, weight: .semibold))
+                        .fontWidth(.expanded)
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(value)))
                         .animation(.snappy(duration: 0.2), value: value)
                     Text("km/h")
-                        .font(.system(size: side * 0.06, weight: .medium, design: .rounded))
+                        .font(.system(size: side * 0.04, weight: .medium))
+                        .fontWidth(.expanded)
                         .opacity(0.85)
                 }
                 .foregroundStyle(.white)

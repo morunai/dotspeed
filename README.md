@@ -2,13 +2,13 @@
 
 **English** · [Tiếng Việt](README.vi.md)
 
-A SwiftUI speedometer for iPhone. It fuses **GPS and the accelerometer** with a Kalman filter and shows your speed over a glowing **dot-matrix** background that heats up as you go faster. A **speed multiplier** can scale the displayed number.
+A SwiftUI speedometer for iPhone. It fuses **GPS and the accelerometer** with a Kalman filter and shows your speed inside a funnel-shaped **dot-matrix** that pulses and glows harder the faster you go. A **speed multiplier** can scale the displayed number.
 
 <p align="center">
-  <img src="docs/demo.gif" width="260" alt="Accelerating from 0 to 200 km/h">
+  <img src="docs/demo.gif" width="480" alt="Accelerating from 0 to 200 km/h in landscape">
 </p>
 <p align="center">
-  <sub>0 → 200 km/h (simulated GPS in the iOS Simulator)</sub>
+  <sub>0 → 200 km/h in landscape (simulated GPS in the iOS Simulator)</sub>
 </p>
 
 <p align="center">
@@ -30,7 +30,8 @@ A SwiftUI speedometer for iPhone. It fuses **GPS and the accelerometer** with a 
 - **Instant response.** The 100 Hz accelerometer predicts speed between GPS fixes, so the number moves the moment you hit the throttle instead of lagging a second behind like a GPS-only app.
 - **Accurate over time.** Every GPS fix pulls the estimate back to truth and also learns the accelerometer's bias.
 - **Mount it any way.** The phone learns the car's "forward" axis by itself, and re-learns it if you remount or rotate the phone more than 25°.
-- **Animated dot-matrix.** A glowing disc and outward ripples grow with speed, drawn with `Canvas` in about 16 fill calls per frame.
+- **Funnel dot-matrix.** The dot grid is pulled into a dark well around the number, like a gravity funnel. Light pulses are born at the rim and sweep outward, leaving the center dark behind them; the harder you accelerate, the faster they come (about 3 per second at full throttle). At speed the dots stretch into radial warp streaks. Standing still shows a calm glowing disc.
+- **Light on the GPU.** About 1,000 dots drawn with `Canvas` in roughly 16 fill calls per frame.
 - **Speed multiplier** from ×1 to ×5 (slider plus ×1 / ×1.5 / ×2 / ×3 presets), with an optional on-screen badge. It only scales the display; the real speed is still measured normally.
 - **Demo mode** loops 0 → 120 km/h → braking so you can see the UI without moving.
 - Keeps the screen awake, hides the status bar, supports landscape.
@@ -38,7 +39,7 @@ A SwiftUI speedometer for iPhone. It fuses **GPS and the accelerometer** with a 
 ## Usage
 
 - **Long-press the screen (~1 s)** to open settings.
-- **Mount the phone firmly.** After a few accelerations and stops it learns which way is forward and shows **IMU** at the top; from then on the number reacts instantly.
+- **Mount the phone firmly**, ideally in landscape. After a few accelerations and stops it learns which way is forward and shows **IMU** at the top; from then on the number reacts instantly.
 - Status dot: 🟢 good GPS · 🟡 searching / weak GPS · 🔴 no location permission.
 
 ⚠️ Don't operate the app while driving.
@@ -114,6 +115,6 @@ Dotspeed/
 ├── DotspeedApp.swift       entry point
 ├── SpeedEngine.swift       GPS + IMU fusion (Kalman, latency compensation, axis & bias learning)
 ├── SpeedometerView.swift   main screen, applies the multiplier, status bar
-├── DotMatrixView.swift     dot-matrix background (Canvas + TimelineView)
+├── DotMatrixView.swift     funnel dot-matrix, pulses driven by acceleration (Canvas + TimelineView)
 └── SettingsSheet.swift     multiplier, badge, demo mode
 ```

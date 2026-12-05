@@ -2,13 +2,13 @@
 
 [English](README.md) · **Tiếng Việt**
 
-Speedometer cho iPhone viết bằng SwiftUI. Đo tốc độ bằng **GPS + gia tốc kế** (bộ lọc Kalman), hiển thị trên nền **dot-matrix** cam/vàng phát sáng theo tốc độ, có **speed multiplier** để nhân số hiển thị.
+Speedometer cho iPhone viết bằng SwiftUI. Đo tốc độ bằng **GPS + gia tốc kế** (bộ lọc Kalman), hiển thị giữa một nền **dot-matrix** hình phễu, đập xung và sáng rực dần theo tốc độ, có **speed multiplier** để nhân số hiển thị.
 
 <p align="center">
-  <img src="docs/demo.gif" width="260" alt="Tăng tốc từ 0 lên 200 km/h">
+  <img src="docs/demo.gif" width="480" alt="Tăng tốc từ 0 lên 200 km/h, màn hình ngang">
 </p>
 <p align="center">
-  <sub>0 → 200 km/h (GPS giả lập trên iOS Simulator)</sub>
+  <sub>0 → 200 km/h, màn hình ngang (GPS giả lập trên iOS Simulator)</sub>
 </p>
 
 <p align="center">
@@ -29,7 +29,8 @@ Speedometer cho iPhone viết bằng SwiftUI. Đo tốc độ bằng **GPS + gia
 - **Phản ứng tức thì**: gia tốc kế 100 Hz dự đoán tốc độ giữa các lần có GPS, số nhảy ngay khi đạp ga thay vì trễ 1 giây như app GPS thuần.
 - **Chính xác lâu dài**: mỗi fix GPS kéo tốc độ về đúng, đồng thời học sai số (bias) của gia tốc kế.
 - **Kẹp máy kiểu gì cũng được**: tự học trục "phía trước" của xe; gỡ máy ra hoặc xoay lệch > 25° thì tự học lại.
-- **Dot-matrix động**: đĩa chấm sáng và sóng toả ra mạnh dần theo tốc độ, vẽ bằng `Canvas` (~16 lệnh fill/frame).
+- **Dot-matrix hình phễu**: lưới chấm bị hút vào một lỗ đen quanh con số như phễu trọng lực. Xung sáng sinh ra ở mép lỗ rồi quét ra rìa, để lại vùng tối phía sau; đạp ga càng mạnh xung càng dồn dập (~3 nhịp/giây khi tăng tốc hết cỡ). Chạy nhanh thì chấm kéo thành vệt warp theo hướng bán kính. Đứng yên: đĩa sáng tĩnh.
+- **Nhẹ**: ~1.000 chấm vẽ bằng `Canvas`, ~16 lệnh fill mỗi frame.
 - **Speed multiplier** ×1–×5 (slider + preset ×1 / ×1.5 / ×2 / ×3), tuỳ chọn hiện badge. Chỉ nhân số hiển thị, tốc độ thật vẫn đo bình thường.
 - **Demo mode**: giả lập 0 → 120 km/h → phanh, để xem giao diện khi ngồi một chỗ.
 - Màn hình không tự tắt, ẩn status bar, hỗ trợ xoay ngang.
@@ -37,7 +38,7 @@ Speedometer cho iPhone viết bằng SwiftUI. Đo tốc độ bằng **GPS + gia
 ## Dùng
 
 - **Giữ màn hình ~1 giây** để mở cài đặt.
-- Nên **kẹp máy cố định** trên giá đỡ. Sau vài lần tăng tốc/phanh, app học xong hướng "phía trước" và hiện chữ **IMU** ở góc trên; từ đó số phản ứng tức thì.
+- Nên **kẹp máy cố định** trên giá đỡ, đẹp nhất là nằm ngang. Sau vài lần tăng tốc/phanh, app học xong hướng "phía trước" và hiện chữ **IMU** ở góc trên; từ đó số phản ứng tức thì.
 - Status: 🟢 GPS tốt · 🟡 đang tìm / GPS yếu · 🔴 chưa có quyền vị trí.
 
 ⚠️ Đừng thao tác app khi đang lái.
@@ -113,6 +114,6 @@ Dotspeed/
 ├── DotspeedApp.swift       entry point
 ├── SpeedEngine.swift       GPS + IMU fusion (Kalman, bù trễ, học trục & bias)
 ├── SpeedometerView.swift   màn hình chính, áp multiplier, status bar
-├── DotMatrixView.swift     nền dot-matrix (Canvas + TimelineView)
+├── DotMatrixView.swift     nền dot-matrix hình phễu, xung theo gia tốc (Canvas + TimelineView)
 └── SettingsSheet.swift     multiplier, badge, demo mode
 ```

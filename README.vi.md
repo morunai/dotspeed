@@ -93,8 +93,9 @@ Hoặc trong Simulator: **Features → Location → Freeway Drive**.
 3. Trên iPhone: **Settings → Privacy & Security → Developer Mode** → bật, khởi động lại.
 4. Build & run từ Xcode, hoặc:
    ```bash
-   xcodebuild -project Dotspeed.xcodeproj -scheme Dotspeed -destination 'generic/platform=iOS' \
-     -derivedDataPath build -allowProvisioningUpdates build
+   # <udid>: lấy từ `xcrun devicectl device info details --device <id>`. Tài khoản free phải build nhắm đúng máy, không dùng generic/platform=iOS.
+   xcodebuild -project Dotspeed.xcodeproj -scheme Dotspeed -destination 'platform=iOS,id=<udid>' \
+     -derivedDataPath build -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
    xcrun devicectl device install app --device <id> build/Build/Products/Debug-iphoneos/Dotspeed.app
    ```
 

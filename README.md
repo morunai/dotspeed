@@ -94,8 +94,9 @@ Or use **Features → Location → Freeway Drive** in the Simulator menu.
 3. On the iPhone: **Settings → Privacy & Security → Developer Mode** → on, then restart.
 4. Build and run from Xcode, or:
    ```bash
-   xcodebuild -project Dotspeed.xcodeproj -scheme Dotspeed -destination 'generic/platform=iOS' \
-     -derivedDataPath build -allowProvisioningUpdates build
+   # <udid>: `xcrun devicectl device info details --device <id>` → udid. Free accounts need a specific device here, not generic/platform=iOS.
+   xcodebuild -project Dotspeed.xcodeproj -scheme Dotspeed -destination 'platform=iOS,id=<udid>' \
+     -derivedDataPath build -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
    xcrun devicectl device install app --device <id> build/Build/Products/Debug-iphoneos/Dotspeed.app
    ```
 

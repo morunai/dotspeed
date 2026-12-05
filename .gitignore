@@ -1,5 +1,5 @@
 # Xcode
-Speedo.xcodeproj/
+*.xcodeproj/
 build/
 DerivedData/
 *.xcuserstate

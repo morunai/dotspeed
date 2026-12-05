@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct SpeedoApp: App {
+struct DotspeedApp: App {
     @State private var engine = SpeedEngine()
 
     var body: some Scene {

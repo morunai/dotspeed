@@ -1,0 +1,8 @@
+// Signing settings for running on a real device.
+// Put your own values in Config/Local.xcconfig (git-ignored), e.g.:
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//
+// The optional include below is skipped when Local.xcconfig doesn't exist,
+// so Simulator builds work without it.
+#include? "Local.xcconfig"

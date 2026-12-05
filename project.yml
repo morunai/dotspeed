@@ -11,6 +11,9 @@ targets:
     type: application
     platform: iOS
     sources: [Dotspeed]
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.morunai.dotspeed

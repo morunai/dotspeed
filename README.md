@@ -90,7 +90,7 @@ Or use **Features → Location → Freeway Drive** in the Simulator menu.
 ### Install on an iPhone
 
 1. Xcode → Settings → Accounts: sign in with your Apple ID. A free account works, but the app expires after 7 days.
-2. Add `DEVELOPMENT_TEAM: <your Team ID>` under the target's `settings.base` in `project.yml`, change `PRODUCT_BUNDLE_IDENTIFIER` to one you own, and re-run `xcodegen generate`.
+2. Create `Config/Local.xcconfig` (git-ignored) with `DEVELOPMENT_TEAM = <your Team ID>`, then re-run `xcodegen generate`. If the bundle id is taken, change `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`.
 3. On the iPhone: **Settings → Privacy & Security → Developer Mode** → on, then restart.
 4. Build and run from Xcode, or:
    ```bash

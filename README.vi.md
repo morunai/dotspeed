@@ -89,7 +89,7 @@ Hoặc trong Simulator: **Features → Location → Freeway Drive**.
 ### Cài lên iPhone
 
 1. Xcode → Settings → Accounts: đăng nhập Apple ID (tài khoản free được, nhưng app hết hạn sau 7 ngày).
-2. Thêm `DEVELOPMENT_TEAM: <Team ID>` vào `settings.base` của target trong `project.yml`, đổi `PRODUCT_BUNDLE_IDENTIFIER` thành bundle id của bạn, rồi chạy lại `xcodegen generate`.
+2. Tạo file `Config/Local.xcconfig` (đã gitignore) với nội dung `DEVELOPMENT_TEAM = <Team ID>`, rồi chạy lại `xcodegen generate`. Nếu bundle id bị trùng thì đổi `PRODUCT_BUNDLE_IDENTIFIER` trong `project.yml`.
 3. Trên iPhone: **Settings → Privacy & Security → Developer Mode** → bật, khởi động lại.
 4. Build & run từ Xcode, hoặc:
    ```bash

@@ -5,6 +5,13 @@
 A SwiftUI speedometer for iPhone. It fuses **GPS and the accelerometer** with a Kalman filter and shows your speed over a glowing **dot-matrix** background that heats up as you go faster. A **speed multiplier** can scale the displayed number.
 
 <p align="center">
+  <img src="docs/demo.gif" width="260" alt="Accelerating from 0 to 200 km/h">
+</p>
+<p align="center">
+  <sub>0 → 200 km/h (simulated GPS in the iOS Simulator)</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/idle.png" width="200" alt="Standing still">
   <img src="docs/screenshots/driving.png" width="200" alt="Driving at 90 km/h">
   <img src="docs/screenshots/multiplier.png" width="200" alt="Multiplier ×2">

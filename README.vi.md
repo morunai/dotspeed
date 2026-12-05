@@ -5,6 +5,13 @@
 Speedometer cho iPhone viết bằng SwiftUI. Đo tốc độ bằng **GPS + gia tốc kế** (bộ lọc Kalman), hiển thị trên nền **dot-matrix** cam/vàng phát sáng theo tốc độ, có **speed multiplier** để nhân số hiển thị.
 
 <p align="center">
+  <img src="docs/demo.gif" width="260" alt="Tăng tốc từ 0 lên 200 km/h">
+</p>
+<p align="center">
+  <sub>0 → 200 km/h (GPS giả lập trên iOS Simulator)</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/idle.png" width="200" alt="Đứng yên">
   <img src="docs/screenshots/driving.png" width="200" alt="Đang chạy 90 km/h">
   <img src="docs/screenshots/multiplier.png" width="200" alt="Multiplier ×2">
